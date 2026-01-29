@@ -7,7 +7,7 @@ import SplashScreen from "./components/splash-screen";
 // Використовуємо стандартний підхід dynamic для Next.js
 const MusicScene = dynamic(() => import("./components/music-scene"), {
   ssr: false,
-  loading: () => <div className="h-[45vh]" />,
+  loading: () => <div className="flex-1 min-h-[75vh] w-full" />,
 });
 const PlagiarismAlert = dynamic(() => import("./components/plagiarism-alert"), {
   ssr: false 
@@ -16,7 +16,7 @@ const PlagiarismAlert = dynamic(() => import("./components/plagiarism-alert"), {
 
 // Outline icons
 const UploadIcon = () => (
-  <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+  <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" strokeLinecap="round" strokeLinejoin="round"/>
     <polyline points="17,8 12,3 7,8" strokeLinecap="round" strokeLinejoin="round"/>
     <line x1="12" y1="3" x2="12" y2="15" strokeLinecap="round" strokeLinejoin="round"/>
@@ -101,7 +101,7 @@ function Waveform({ segments, isActive = false }: { segments: { color: string; s
   );
 }
 
-// Progress stages
+// Progress stages — білий текст під час аналізу (куля фіолетова)
 function AnalysisProgress({ stage, progress }: { stage: number; progress: number }) {
   const stages = [
     { name: 'Завантаження', icon: <UploadIcon /> },
@@ -114,8 +114,8 @@ function AnalysisProgress({ stage, progress }: { stage: number; progress: number
   return (
     <div className="text-center relative z-10">
       <div className="mb-6">
-        <p className="text-xl font-extralight tracking-[0.25em] text-slate-500 uppercase">{stages[stage]?.name}</p>
-        <p className="text-7xl font-thin text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-violet-400 to-sky-400 mt-4 tabular-nums">
+        <p className="text-xl font-extralight tracking-[0.25em] text-white uppercase drop-shadow-lg">{stages[stage]?.name}</p>
+        <p className="text-8xl font-thin text-white mt-4 tabular-nums drop-shadow-lg">
           {Math.round(progress)}%
         </p>
       </div>
@@ -125,21 +125,21 @@ function AnalysisProgress({ stage, progress }: { stage: number; progress: number
           <div 
             key={i}
             className={`relative transition-all duration-700 ${
-              i <= stage ? 'opacity-100' : 'opacity-20'
+              i <= stage ? 'opacity-100' : 'opacity-30'
             }`}
           >
-            <div className={`w-11 h-11 rounded-full flex items-center justify-center transition-all duration-700 ${
+            <div className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-700 ${
               i < stage 
-                ? 'bg-gradient-to-br from-sky-400 to-violet-500 text-white shadow-lg shadow-sky-300/30' 
+                ? 'bg-white/90 text-violet-600 shadow-lg' 
                 : i === stage 
-                  ? 'bg-white/80 text-sky-500 shadow-xl shadow-violet-200/40 ring-1 ring-sky-200/50 backdrop-blur-sm'
-                  : 'bg-white/30 text-slate-300 backdrop-blur-sm'
+                  ? 'bg-white text-violet-600 shadow-xl ring-2 ring-white/50 backdrop-blur-sm'
+                  : 'bg-white/20 text-white backdrop-blur-sm border border-white/30'
             }`}>
               {i < stage ? <CheckIcon /> : s.icon}
             </div>
             {i < stages.length - 1 && (
               <div className={`absolute top-1/2 left-full w-3 h-[1px] -translate-y-1/2 transition-all duration-700 ${
-                i < stage ? 'bg-gradient-to-r from-sky-400 to-violet-400' : 'bg-slate-200/30'
+                i < stage ? 'bg-white/80' : 'bg-white/20'
               }`} />
             )}
           </div>
@@ -149,24 +149,24 @@ function AnalysisProgress({ stage, progress }: { stage: number; progress: number
   );
 }
 
-// Song schema - full width
+// Song schema - більша висота та текст
 function SongSchema({ segments }: { segments: { color: string; start: number; end: number; label: string }[] }) {
   return (
     <div className="w-full">
       <div className="flex items-center gap-3 mb-4">
-        <span className="text-[10px] font-medium text-slate-400 tracking-[0.2em] uppercase">Схема пісні</span>
+        <span className="text-sm font-medium text-slate-500 tracking-[0.2em] uppercase">Схема пісні</span>
         <div className="flex-1 h-px bg-gradient-to-r from-slate-200/50 to-transparent" />
-        <div className="flex gap-4">
+        <div className="flex gap-5">
           {segments.map((seg, i) => (
-            <div key={i} className="flex items-center gap-2 text-[10px]">
-              <div className={`w-2 h-2 rounded-full ${seg.color}`} />
-              <span className="text-slate-400 font-light tracking-wide">{seg.label}</span>
+            <div key={i} className="flex items-center gap-2 text-sm">
+              <div className={`w-2.5 h-2.5 rounded-full ${seg.color}`} />
+              <span className="text-slate-500 font-light tracking-wide">{seg.label}</span>
             </div>
           ))}
         </div>
       </div>
       
-      <div className="relative h-16 bg-white/20 backdrop-blur-sm rounded-2xl overflow-hidden border border-white/30">
+      <div className="relative h-24 bg-white/20 backdrop-blur-sm rounded-2xl overflow-hidden border border-white/30">
         <div className="absolute inset-0 flex items-center px-4">
           {Array.from({ length: 120 }).map((_, i) => (
             <div
@@ -187,7 +187,7 @@ style={{ height: `${25 + Math.sin(i * 0.2) * 20 + ((i * 133.1) % 40)}%` }}      
           />
         ))}
         
-        <div className="absolute bottom-1 left-0 right-0 flex justify-between px-4 text-[9px] text-slate-300 font-mono tracking-wider">
+        <div className="absolute bottom-2 left-0 right-0 flex justify-between px-4 text-xs text-slate-500 font-mono tracking-wider">
           <span>0:00</span>
           <span>1:00</span>
           <span>2:00</span>
@@ -198,7 +198,7 @@ style={{ height: `${25 + Math.sin(i * 0.2) * 20 + ((i * 133.1) % 40)}%` }}      
   );
 }
 
-// Match result row - full width
+// Match result row - більші результати
 function MatchRow({ 
   title, 
   artist, 
@@ -220,39 +220,39 @@ function MatchRow({
 
   return (
     <div 
-      className="group relative w-full py-4 px-5 rounded-2xl transition-all duration-500 hover:bg-white/30 hover:backdrop-blur-sm border border-transparent hover:border-white/40"
+      className="group relative w-full py-5 px-6 rounded-2xl transition-all duration-500 hover:bg-white/30 hover:backdrop-blur-sm border border-transparent hover:border-white/40"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       style={{ animationDelay: `${index * 100}ms` }}
     >
-      <div className="flex items-center gap-5">
+      <div className="flex items-center gap-6">
         {/* Play button */}
-        <button className="w-9 h-9 rounded-full bg-white/40 hover:bg-gradient-to-br hover:from-sky-400 hover:to-violet-500 flex items-center justify-center transition-all duration-300 group-hover:shadow-lg group-hover:shadow-sky-200/20 border border-white/50 group-hover:border-transparent backdrop-blur-sm">
-          <span className="text-slate-400 group-hover:text-white transition-colors ml-0.5"><PlayIcon /></span>
+        <button className="w-12 h-12 rounded-full bg-white/40 hover:bg-gradient-to-br hover:from-sky-400 hover:to-violet-500 flex items-center justify-center transition-all duration-300 group-hover:shadow-lg group-hover:shadow-sky-200/20 border border-white/50 group-hover:border-transparent backdrop-blur-sm flex-shrink-0">
+          <span className="text-slate-500 group-hover:text-white transition-colors ml-0.5"><PlayIcon /></span>
         </button>
         
         {/* Info */}
-        <div className="w-44 flex-shrink-0">
-          <h3 className="font-medium text-slate-700 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-sky-500 group-hover:to-violet-500 transition-all duration-300 text-sm">{title}</h3>
-          <p className="text-[11px] text-slate-400 mt-0.5 font-light">{artist}</p>
+        <div className="w-56 flex-shrink-0">
+          <h3 className="font-semibold text-slate-700 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-sky-500 group-hover:to-violet-500 transition-all duration-300 text-lg">{title}</h3>
+          <p className="text-sm text-slate-500 mt-1 font-light">{artist}</p>
         </div>
 
         {/* Waveform */}
-        <div className="flex-1 h-8 rounded-lg overflow-hidden">
+        <div className="flex-1 h-12 rounded-lg overflow-hidden min-w-0">
           <Waveform segments={segments} isActive={isHovered} />
         </div>
 
         {/* Time */}
-        <div className="flex items-center gap-2 w-28 flex-shrink-0">
-          <div className={`w-1.5 h-1.5 rounded-full ${color}`} />
-          <span className="text-[11px] text-slate-400 font-mono tracking-wide">{time}</span>
+        <div className="flex items-center gap-2 w-32 flex-shrink-0">
+          <div className={`w-2 h-2 rounded-full ${color}`} />
+          <span className="text-sm text-slate-500 font-mono tracking-wide">{time}</span>
         </div>
 
         {/* Score */}
-        <div className={`px-4 py-1.5 rounded-full text-sm font-medium min-w-[65px] text-center transition-all duration-300 ${
-          score >= 80 ? 'bg-rose-100/60 text-rose-500 group-hover:bg-rose-100' : 
-          score >= 50 ? 'bg-amber-100/60 text-amber-500 group-hover:bg-amber-100' : 
-          'bg-emerald-100/60 text-emerald-500 group-hover:bg-emerald-100'
+        <div className={`px-5 py-2 rounded-full text-base font-semibold min-w-[80px] text-center transition-all duration-300 ${
+          score >= 80 ? 'bg-rose-100/60 text-rose-600 group-hover:bg-rose-100' : 
+          score >= 50 ? 'bg-amber-100/60 text-amber-600 group-hover:bg-amber-100' : 
+          'bg-emerald-100/60 text-emerald-600 group-hover:bg-emerald-100'
         }`}>
           {score}%
         </div>
@@ -368,29 +368,25 @@ export default function MusicScanner() {
       </div>
 
       <div className="relative z-10 min-h-screen flex flex-col">
-        {/* Header */}
-        <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 p-6 lg:px-12 lg:py-8">
-          <div className="flex items-center gap-4">
-            <div className="w-10 h-10 bg-gradient-to-br from-sky-400 to-violet-500 rounded-xl flex items-center justify-center shadow-lg shadow-sky-200/40">
+        {/* Header — одна панель з легким відтінком, функціонал в один ряд */}
+        <header className="flex flex-row flex-nowrap justify-between items-center gap-6 px-6 lg:px-12 py-4 bg-gradient-to-r from-sky-50/80 via-violet-50/60 to-sky-50/80">
+          <div className="flex items-center gap-3 flex-shrink-0">
+            <div className="w-10 h-10 bg-gradient-to-br from-sky-400 to-violet-500 rounded-xl flex items-center justify-center shadow-md shadow-sky-200/30">
               <span className="text-white"><MusicIcon /></span>
             </div>
-            <div>
-              <h1 className="text-lg font-semibold tracking-tight">
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-500 to-violet-500">BEATGUARD</span>
-                <span className="text-slate-300 font-light ml-1">AI</span>
-              </h1>
-            </div>
+            <h1 className="text-lg font-semibold tracking-tight whitespace-nowrap">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-500 to-violet-500">BEATGUARD</span>
+              <span className="text-slate-400 font-light ml-1">AI</span>
+            </h1>
           </div>
-          
-          {/* Features in header */}
-          <div className="flex flex-wrap items-center gap-6">
+          <nav className="flex flex-nowrap items-center gap-8 overflow-x-auto py-1 min-w-0">
             {features.map((f, i) => (
-              <div key={i} className="flex items-center gap-2 text-slate-400 hover:text-sky-500 transition-colors cursor-default group">
-                <span className="opacity-50 group-hover:opacity-100 transition-opacity">{f.icon}</span>
-                <span className="text-[11px] font-light tracking-wide">{f.text}</span>
-              </div>
+              <span key={i} className="flex items-center gap-2 text-slate-600 hover:text-sky-600 transition-colors cursor-default group flex-shrink-0 whitespace-nowrap">
+                <span className="text-sky-400/80 group-hover:text-sky-500 transition-opacity">{f.icon}</span>
+                <span className="text-sm font-medium tracking-wide">{f.text}</span>
+              </span>
             ))}
-          </div>
+          </nav>
         </header>
 
         {/* Main Content */}
@@ -399,21 +395,21 @@ export default function MusicScanner() {
           {/* Hero text */}
           {!loading && !showResults && (
             <div className="text-center mt-8 mb-4 animate-in fade-in slide-in-from-bottom-2 duration-700">
-              <h2 className="text-4xl md:text-5xl font-extralight text-slate-800 tracking-tight leading-tight">
+              <h2 className="text-4xl md:text-6xl font-extralight text-slate-800 tracking-tight leading-tight">
                 Перевірте вашу музику на
                 <span className="block text-transparent bg-clip-text bg-gradient-to-r from-sky-500 via-violet-500 to-sky-500 font-light">
                   унікальність
                 </span>
               </h2>
-              <p className="text-slate-400 mt-4 max-w-md mx-auto font-light leading-relaxed text-sm">
+              <p className="text-slate-600 mt-5 max-w-xl mx-auto font-light leading-relaxed text-base md:text-lg">
                 Штучний інтелект аналізує мелодію, вокал, ритм та частотні характеристики 
                 вашого треку для виявлення схожості з існуючими композиціями
               </p>
             </div>
           )}
           
-          {/* 3D Scene - Center */}
-          <div className="relative w-full max-w-4xl h-[45vh] min-h-[380px] flex items-center justify-center">
+          {/* 3D Scene - майже на весь екран */}
+          <div className="relative w-full flex-1 min-h-0 flex items-center justify-center" style={{ minHeight: '85vh' }}>
             <Suspense fallback={null}>
               <MusicScene isAnalyzing={loading} progress={progress} />
             </Suspense>
@@ -426,17 +422,17 @@ export default function MusicScanner() {
               
               {!loading && !showResults && (
                 <div className="text-center pointer-events-auto">
-                  <div className="group border border-dashed border-slate-200/40 rounded-3xl p-10 flex flex-col items-center justify-center hover:border-sky-300/50 hover:bg-white/10 transition-all duration-500 cursor-pointer backdrop-blur-sm">
-                    <div className="w-14 h-14 rounded-2xl bg-white/50 border border-white/40 group-hover:border-sky-200/50 group-hover:shadow-lg group-hover:shadow-sky-100/30 flex items-center justify-center mb-4 transition-all duration-500 backdrop-blur-sm">
-                      <span className="text-slate-300 group-hover:text-sky-400 transition-colors duration-300"><UploadIcon /></span>
+                  <div className="group border-2 border-dashed border-slate-400 rounded-3xl p-14 md:p-16 flex flex-col items-center justify-center hover:border-sky-500 hover:bg-white/40 transition-all duration-500 cursor-pointer backdrop-blur-sm bg-white/25 min-w-[320px]">
+                    <div className="w-20 h-20 rounded-2xl bg-white/70 border-2 border-slate-300 group-hover:border-sky-300 group-hover:shadow-lg group-hover:shadow-sky-200/50 flex items-center justify-center mb-5 transition-all duration-500 backdrop-blur-sm">
+                      <span className="text-slate-500 group-hover:text-sky-500 transition-colors duration-300"><UploadIcon /></span>
                     </div>
-                    <p className="text-slate-500 font-light tracking-wide text-sm">Перетягніть аудіофайл для аналізу</p>
-                    <span className="text-[10px] text-slate-300 mt-2 font-light tracking-widest">MP3, WAV, OGG</span>
+                    <p className="text-slate-700 font-medium tracking-wide text-lg">Перетягніть аудіофайл для аналізу</p>
+                    <span className="text-sm text-slate-500 mt-2 font-light tracking-widest">MP3, WAV, OGG</span>
                   </div>
                   
                   <button 
                     onClick={startAnalysis}
-                    className="mt-5 px-8 py-3 bg-gradient-to-r from-sky-400 to-violet-500 text-white rounded-full font-medium tracking-wide hover:from-sky-500 hover:to-violet-600 transition-all duration-500 flex items-center justify-center gap-2 shadow-lg shadow-sky-200/40 hover:shadow-xl hover:shadow-violet-200/40 mx-auto text-sm"
+                    className="mt-6 px-10 py-3.5 bg-white/95 text-slate-700 rounded-full font-medium tracking-wide hover:bg-white transition-all duration-500 flex items-center justify-center gap-2 shadow-xl border-2 border-slate-200 hover:border-sky-300 mx-auto text-base"
                   >
                     <WaveIcon />
                     <span>Розпочати аналіз</span>
@@ -453,35 +449,35 @@ export default function MusicScanner() {
               {/* Original Song Schema */}
               <div className="w-full">
                 <div className="flex items-center gap-4 mb-4">
-                  <span className="text-[10px] font-medium text-slate-400 tracking-[0.2em] uppercase">Оригінальний трек</span>
+                  <span className="text-sm font-medium text-slate-500 tracking-[0.2em] uppercase">Оригінальний трек</span>
                   <div className="flex-1 h-px bg-gradient-to-r from-slate-200/50 to-transparent" />
                   <div className="flex items-center gap-3">
-                    <button className="w-8 h-8 rounded-full bg-gradient-to-br from-sky-400 to-violet-500 flex items-center justify-center shadow-md shadow-sky-200/30 hover:scale-105 transition-transform">
+                    <button className="w-11 h-11 rounded-full bg-gradient-to-br from-sky-400 to-violet-500 flex items-center justify-center shadow-md shadow-sky-200/30 hover:scale-105 transition-transform">
                       <span className="text-white ml-0.5"><PlayIcon /></span>
                     </button>
-                    <span className="text-[11px] text-slate-400 font-mono">3:24</span>
+                    <span className="text-sm text-slate-500 font-mono">3:24</span>
                   </div>
                 </div>
                 <SongSchema segments={songSegments} />
               </div>
 
               {/* Stats Row */}
-              <div className="flex items-center justify-center gap-12 py-4">
+              <div className="flex items-center justify-center gap-16 py-6">
                 {[
-                  { label: 'Знайдено збігів', value: '3', color: 'text-sky-500' },
-                  { label: 'Максимальний збіг', value: '94%', color: 'text-rose-500' },
-                  { label: 'Час аналізу', value: '6 сек', color: 'text-emerald-500' },
+                  { label: 'Знайдено збігів', value: '3', color: 'text-sky-600' },
+                  { label: 'Максимальний збіг', value: '94%', color: 'text-rose-600' },
+                  { label: 'Час аналізу', value: '6 сек', color: 'text-emerald-600' },
                 ].map((stat, i) => (
                   <div key={i} className="text-center">
-                    <p className={`text-2xl font-light ${stat.color}`}>{stat.value}</p>
-                    <p className="text-[9px] text-slate-400 uppercase tracking-[0.15em] mt-1">{stat.label}</p>
+                    <p className={`text-3xl font-semibold ${stat.color}`}>{stat.value}</p>
+                    <p className="text-sm text-slate-500 uppercase tracking-[0.15em] mt-1">{stat.label}</p>
                   </div>
                 ))}
               </div>
 
               {/* Results Header */}
               <div className="flex items-center gap-4">
-                <span className="text-[10px] font-medium text-slate-400 tracking-[0.2em] uppercase">Знайдені збіги</span>
+                <span className="text-sm font-medium text-slate-500 tracking-[0.2em] uppercase">Знайдені збіги</span>
                 <div className="flex-1 h-px bg-gradient-to-r from-slate-200/50 to-transparent" />
               </div>
 
@@ -496,19 +492,19 @@ export default function MusicScanner() {
         </div>
 
         {/* Footer */}
-        <footer className="py-6 px-6 lg:px-12 border-t border-slate-100/50">
+        <footer className="py-6 px-6 lg:px-12 border-t border-slate-200">
           <div className="max-w-5xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
-            <div className="flex items-center gap-6 text-[11px] text-slate-400">
+            <div className="flex items-center gap-6 text-sm text-slate-500">
               <span className="font-light">2024 BeatGuard AI</span>
-              <span className="hidden sm:inline text-slate-200">|</span>
-              <a href="#" className="hover:text-sky-500 transition-colors">Політика конфіденційності</a>
-              <a href="#" className="hover:text-sky-500 transition-colors">Умови використання</a>
+              <span className="hidden sm:inline text-slate-300">|</span>
+              <a href="#" className="hover:text-sky-600 transition-colors">Політика конфіденційності</a>
+              <a href="#" className="hover:text-sky-600 transition-colors">Умови використання</a>
             </div>
             <div className="flex items-center gap-4">
-              <a href="#" className="text-slate-300 hover:text-sky-500 transition-colors">
+              <a href="#" className="text-slate-500 hover:text-sky-600 transition-colors">
                 <GithubIcon />
               </a>
-              <span className="text-[10px] text-slate-300 font-light tracking-wide">v1.0.0</span>
+              <span className="text-xs text-slate-500 font-light tracking-wide">v1.0.0</span>
             </div>
           </div>
         </footer>

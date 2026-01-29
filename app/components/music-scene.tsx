@@ -37,8 +37,9 @@ function WaveSphere() {
 
   const uniforms = useMemo(() => ({
     uTime: { value: 0 },
-    uColor1: { value: new THREE.Color("#7dd3fc") },
-    uColor2: { value: new THREE.Color("#c4b5fd") },
+    uColor1: { value: new THREE.Color("#818cf8") },
+    uColor2: { value: new THREE.Color("#c084fc") },
+    uColor3: { value: new THREE.Color("#38bdf8") },
   }), []);
 
   useFrame((state) => {
@@ -70,15 +71,19 @@ function WaveSphere() {
   const fragmentShader = `
     uniform vec3 uColor1;
     uniform vec3 uColor2;
+    uniform vec3 uColor3;
     uniform float uTime;
     varying vec2 vUv;
     varying vec3 vPosition;
     void main() {
-      float mixFactor = sin(vUv.y * 3.14159 + uTime * 0.5) * 0.5 + 0.5;
-      vec3 color = mix(uColor1, uColor2, mixFactor);
-      float fresnel = pow(1.0 - dot(normalize(vPosition), vec3(0.0, 0.0, 1.0)), 2.0);
-      color += fresnel * 0.3;
-      gl_FragColor = vec4(color, 0.85);
+      float mixV = sin(vUv.y * 3.14159 + uTime * 0.5) * 0.5 + 0.5;
+      float mixH = sin(vUv.x * 3.14159 + uTime * 0.3) * 0.5 + 0.5;
+      vec3 color = mix(uColor1, uColor2, mixV);
+      color = mix(color, uColor3, mixH * 0.4);
+      float fresnel = pow(1.0 - abs(dot(normalize(vPosition), vec3(0.0, 0.0, 1.0))), 2.5);
+      vec3 glow = vec3(0.6, 0.5, 1.0) * (fresnel * 0.6 + 0.15);
+      color += glow;
+      gl_FragColor = vec4(color, 0.92);
     }
   `;
 
@@ -97,6 +102,21 @@ function WaveSphere() {
   );
 }
 
+function GlowSphere() {
+  return (
+    <mesh scale={[1.35, 1.35, 1.35]}>
+      <sphereGeometry args={[1, 32, 32]} />
+      <meshBasicMaterial
+        color="#a78bfa"
+        transparent
+        opacity={0.12}
+        side={THREE.BackSide}
+        depthWrite={false}
+      />
+    </mesh>
+  );
+}
+
 function GlassSphere() {
   return (
     <mesh>
@@ -105,7 +125,7 @@ function GlassSphere() {
         backside
         samples={4}
         thickness={0.5}
-        chromaticAberration={0.1}
+        chromaticAberration={0.15}
         anisotropy={0.3}
         distortion={0.2}
         distortionScale={0.5}
@@ -113,7 +133,7 @@ function GlassSphere() {
         iridescence={1}
         iridescenceIOR={1}
         iridescenceThicknessRange={[0, 1400]}
-        color="#e0e7ff"
+        color="#a78bfa"
       />
     </mesh>
   );
@@ -127,6 +147,7 @@ function FloatingNote({
   yAmplitude,
   size,
   waveFrequency = 2,
+  leftSide = false,
 }: {
   symbol: string;
   pathRadius: number;
@@ -135,6 +156,7 @@ function FloatingNote({
   yAmplitude: number;
   size: number;
   waveFrequency?: number;
+  leftSide?: boolean;
 }) {
   const groupRef = useRef<THREE.Group>(null);
 
@@ -143,10 +165,19 @@ function FloatingNote({
       const t = state.clock.elapsedTime * speed + offset;
       const wave1 = Math.sin(t * waveFrequency) * 0.3;
       const wave2 = Math.cos(t * waveFrequency * 0.7) * 0.2;
-      groupRef.current.position.x = Math.cos(t) * (pathRadius + wave1);
-      groupRef.current.position.z = Math.sin(t) * (pathRadius + wave2);
-      groupRef.current.position.y = Math.sin(t * waveFrequency) * yAmplitude + Math.cos(t * 1.5) * 0.2;
-      groupRef.current.rotation.y = -t;
+      const r = pathRadius + wave1;
+      if (leftSide) {
+        // Орбіта тільки зліва: X завжди від'ємний, рух по Z та Y — ноти завжди видимі
+        groupRef.current.position.x = -pathRadius - 0.5 * Math.cos(t);
+        groupRef.current.position.z = Math.sin(t) * (pathRadius * 0.9 + wave2);
+        groupRef.current.position.y = Math.sin(t * waveFrequency) * yAmplitude + Math.cos(t * 1.5) * 0.3;
+        groupRef.current.rotation.y = t;
+      } else {
+        groupRef.current.position.x = Math.cos(t) * r;
+        groupRef.current.position.z = Math.sin(t) * (pathRadius + wave2);
+        groupRef.current.position.y = Math.sin(t * waveFrequency) * yAmplitude + Math.cos(t * 1.5) * 0.2;
+        groupRef.current.rotation.y = -t;
+      }
       groupRef.current.rotation.z = Math.sin(t * 2) * 0.1;
     }
   });
@@ -246,30 +277,42 @@ function Particles({ count = 150 }: { count?: number }) {
 }
 
 function Scene({ isAnalyzing, progress }: { isAnalyzing: boolean; progress: number }) {
+  // Ноти справа (стандартна орбіта) і зліва (leftSide: окрема орбіта з від'ємним X)
   const notes = [
-    { symbol: "♪", pathRadius: 2.8, speed: 0.2, offset: 0, yAmplitude: 0.5, size: 1 },
-    { symbol: "♫", pathRadius: 3.2, speed: -0.18, offset: Math.PI / 2, yAmplitude: 0.4, size: 0.6 },
-    { symbol: "♪", pathRadius: 3.5, speed: 0.15, offset: Math.PI, yAmplitude: 0.6, size: 0.8 },
-    { symbol: "♩", pathRadius: 2.5, speed: -0.22, offset: Math.PI * 1.5, yAmplitude: 0.35, size: 0.7 },
-    { symbol: "♬", pathRadius: 3.8, speed: 0.12, offset: Math.PI / 4, yAmplitude: 0.45, size: 0.6 },
-    { symbol: "♪", pathRadius: 4.0, speed: -0.1, offset: Math.PI / 6, yAmplitude: 0.5, size: 0.7 },
+    { symbol: "♪", pathRadius: 2.8, speed: 0.2, offset: 0, yAmplitude: 0.5, size: 1, leftSide: false },
+    { symbol: "♫", pathRadius: 3.2, speed: -0.18, offset: Math.PI / 2, yAmplitude: 0.4, size: 0.6, leftSide: false },
+    { symbol: "♪", pathRadius: 3.5, speed: 0.15, offset: Math.PI, yAmplitude: 0.6, size: 0.8, leftSide: false },
+    { symbol: "♩", pathRadius: 2.5, speed: -0.22, offset: Math.PI * 1.5, yAmplitude: 0.35, size: 0.7, leftSide: false },
+    { symbol: "♬", pathRadius: 3.8, speed: 0.12, offset: Math.PI / 4, yAmplitude: 0.45, size: 0.6, leftSide: false },
+    { symbol: "♪", pathRadius: 4.0, speed: -0.1, offset: Math.PI / 6, yAmplitude: 0.5, size: 0.7, leftSide: false },
+    { symbol: "♫", pathRadius: 2.6, speed: 0.18, offset: 0, yAmplitude: 0.45, size: 0.7, leftSide: true },
+    { symbol: "♩", pathRadius: 3.0, speed: -0.15, offset: Math.PI / 2, yAmplitude: 0.4, size: 0.65, leftSide: true },
+    { symbol: "♬", pathRadius: 2.8, speed: 0.14, offset: Math.PI, yAmplitude: 0.5, size: 0.6, leftSide: true },
+    { symbol: "♪", pathRadius: 3.2, speed: -0.12, offset: Math.PI * 1.5, yAmplitude: 0.38, size: 0.55, leftSide: true },
+    { symbol: "♫", pathRadius: 2.9, speed: 0.16, offset: Math.PI / 4, yAmplitude: 0.42, size: 0.6, leftSide: true },
+    { symbol: "♩", pathRadius: 3.4, speed: -0.13, offset: Math.PI * 0.75, yAmplitude: 0.48, size: 0.65, leftSide: true },
   ];
 
   const scale = isAnalyzing ? 1.05 + Math.sin(progress * 0.1) * 0.02 : 1;
+  const sizeScale = 2;
 
   return (
     <>
       <ambientLight intensity={0.6} />
       <directionalLight position={[10, 10, 5]} intensity={0.8} />
-      <pointLight position={[-10, -10, -5]} intensity={0.4} color="#7dd3fc" />
-      <pointLight position={[10, -10, 5]} intensity={0.4} color="#c4b5fd" />
-      <group scale={scale}>
-        <WaveSphere />
-        <GlassSphere />
+      <pointLight position={[-10, -10, -5]} intensity={0.5} color="#a78bfa" />
+      <pointLight position={[10, -10, 5]} intensity={0.5} color="#38bdf8" />
+      <pointLight position={[0, 5, 5]} intensity={0.3} color="#c084fc" />
+      <group scale={sizeScale}>
+        <group scale={scale}>
+          <GlowSphere />
+          <WaveSphere />
+          <GlassSphere />
+        </group>
+        <MelodicWaveLines />
+        {notes.map((note, i) => <FloatingNote key={i} {...note} />)}
+        <Particles count={150} />
       </group>
-      <MelodicWaveLines />
-      {notes.map((note, i) => <FloatingNote key={i} {...note} />)}
-      <Particles count={150} />
     </>
   );
 }
@@ -277,7 +320,7 @@ function Scene({ isAnalyzing, progress }: { isAnalyzing: boolean; progress: numb
 export default function MusicScene({ isAnalyzing = false, progress = 0 }: { isAnalyzing?: boolean; progress?: number }) {
   return (
     <div className="absolute inset-0">
-      <Canvas camera={{ position: [0, 0, 7], fov: 45 }} gl={{ antialias: true, alpha: true }}>
+      <Canvas camera={{ position: [0, 0, 14], fov: 45 }} gl={{ antialias: true, alpha: true }}>
         <Scene isAnalyzing={isAnalyzing} progress={progress} />
       </Canvas>
     </div>
